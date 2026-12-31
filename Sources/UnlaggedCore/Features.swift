@@ -3,7 +3,7 @@ import Foundation
 
 // MARK: Duplicates
 
-public struct DuplicateGroup: Identifiable, Sendable {
+public struct DuplicateGroup: Identifiable, Codable, Sendable {
     public let id: String
     /// Oldest first, so the likely original is at the top.
     public let copies: [CleanItem]
@@ -132,7 +132,7 @@ extension DiskScanner {
 
 // MARK: Space map
 
-public struct SpaceEntry: Identifiable, Sendable {
+public struct SpaceEntry: Identifiable, Codable, Sendable {
     public let url: URL
     public let bytes: Int64
     public let canOpen: Bool
@@ -263,7 +263,7 @@ extension DiskScanner {
 
 // MARK: Background items
 
-public struct BackgroundItem: Identifiable, Sendable {
+public struct BackgroundItem: Identifiable, Codable, Sendable {
     public let url: URL
     public let label: String
     public let program: String

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct MailMessage: Identifiable, Sendable, Equatable {
+public struct MailMessage: Identifiable, Codable, Sendable, Equatable {
     public let id: Int
     public let sender: String
     public let subject: String
@@ -26,7 +26,7 @@ public enum MailFolder: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-public struct MailSender: Identifiable, Sendable {
+public struct MailSender: Identifiable, Codable, Sendable {
     public let address: String
     public let name: String
     public let messages: [MailMessage]

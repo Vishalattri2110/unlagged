@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-public struct SafetyFinding: Identifiable, Sendable {
+public struct SafetyFinding: Identifiable, Codable, Sendable {
     public let url: URL
     public let title: String
     public let reason: String

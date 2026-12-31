@@ -36,7 +36,7 @@ struct BuildRule: Sendable {
     }
 }
 
-public struct DeveloperScan: Sendable {
+public struct DeveloperScan: Codable, Sendable {
     /// Build folders inside projects. `modified` is when the project was last worked on.
     public var projects: [CleanItem] = []
     /// Downloads shared by every project.
