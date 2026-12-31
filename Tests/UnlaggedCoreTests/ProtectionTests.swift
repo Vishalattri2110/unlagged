@@ -96,4 +96,21 @@ final class ProtectionTests: XCTestCase {
             status: 1, output: Data("/a/file: Test-Name FOUND\n".utf8)) else { return XCTFail() }
         XCTAssertEqual(names, ["/a/file: Test-Name"])
     }
+
+    func testReportsHowOldTheVirusDefinitionsAre() throws {
+        let folder = home.appendingPathComponent("clamav")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        XCTAssertEqual(VirusScanner.definitions(in: [folder]), .missing)
+
+        let daily = folder.appendingPathComponent("daily.cvd")
+        try Data("database".utf8).write(to: daily)
+        let now = Date()
+        try FileManager.default.setAttributes(
+            [.modificationDate: now.addingTimeInterval(-2 * 86_400)], ofItemAtPath: daily.path)
+        XCTAssertEqual(VirusScanner.definitions(in: [folder], now: now), .current(age: 2))
+
+        try FileManager.default.setAttributes(
+            [.modificationDate: now.addingTimeInterval(-12 * 86_400)], ofItemAtPath: daily.path)
+        XCTAssertEqual(VirusScanner.definitions(in: [folder], now: now), .stale(age: 12))
+    }
 }
