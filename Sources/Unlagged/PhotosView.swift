@@ -9,9 +9,31 @@ struct PhotosView: View {
         model.photos.flatMap { $0.removable(selected: model.selection) }
     }
 
+    private var chosenPhotos: [CleanItem] {
+        model.photos.flatMap(\.copies).filter { model.selection.contains($0.id) }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             FolderBar()
+            if !model.photoCopies.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.seal").foregroundStyle(Theme.sea)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(model.photoCopies.count) private "
+                            + "\(model.photoCopies.count == 1 ? "copy" : "copies") made")
+                        Text("Location and camera details are gone. The originals are unchanged.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(model.photoCopies.map(\.copy))
+                    }
+                    Button("Done") { model.photoCopies = [] }
+                }
+                .padding(12)
+                Divider()
+            }
             if model.photos.isEmpty {
                 EmptyState(
                     title: model.photosScanned ? "No similar photos" : "Find similar photos",
@@ -33,6 +55,10 @@ struct PhotosView: View {
                         model.selection = Set(
                             model.photos.flatMap { $0.copies.dropFirst() }.map(\.id))
                     }
+                    Button("Copy without private details") {
+                        Task { await model.cleanPhotos(chosenPhotos) }
+                    }
+                    .disabled(chosenPhotos.isEmpty)
                     Button("Scan again") { Task { await model.scanPhotos() } }
                 }
             }
@@ -116,6 +142,7 @@ private struct PhotoTile: View {
         }
         .contextMenu {
             Button("Show in Finder") { model.reveal(item) }
+            Button("Copy without private details") { Task { await model.cleanPhotos([item]) } }
             Button("Always ignore") { model.ignore(item) }
         }
     }

@@ -19,6 +19,7 @@ final class AppModel: ObservableObject {
     @Published var duplicatesScanned = false
     @Published var photos: [DuplicateGroup] = []
     @Published var photosScanned = false
+    @Published var photoCopies: [PhotoPrivacy.Cleaned] = []
     @Published var leftovers: [CleanItem] = []
     @Published var leftoversScanned = false
     @Published var background: [BackgroundItem] = []
@@ -447,6 +448,17 @@ final class AppModel: ObservableObject {
         photos = kept(found)
         photosScanned = true
         selection = []
+    }
+
+    /// Writes copies of the chosen photos without the details that say where
+    /// and with what they were taken. The originals are left alone.
+    func cleanPhotos(_ items: [CleanItem]) async {
+        guard busy == nil, !items.isEmpty else { return }
+        photoCopies = []
+        let made = await scan("Copying \(counted(items.count, "photo")) without private details…") { _ in
+            items.compactMap { PhotoPrivacy.clean($0.url) }
+        }
+        photoCopies = made ?? []
     }
 
     func scanLeftovers() async {
