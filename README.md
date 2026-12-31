@@ -45,6 +45,8 @@ swift build -c release --product unlagged-cli
 
 Without `--json` the results print as plain text. The tool never moves or removes files. Run `unlagged-cli --help` for the list of scans and options.
 
+`virus` exits 0 when ClamAV finds nothing, 1 when it flags files, and 2 when the scan doesn't finish, so scripts can tell the cases apart.
+
 ## How it protects your files
 
 - Files move to the Trash. These actions are permanent, and Unlagged warns you first: deleting simulators, trimming Time Machine snapshots, forgetting Wi-Fi networks, and emptying the Trash.

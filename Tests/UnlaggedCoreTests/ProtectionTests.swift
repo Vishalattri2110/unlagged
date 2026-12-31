@@ -96,4 +96,10 @@ final class ProtectionTests: XCTestCase {
             status: 1, output: Data("/a/file: Test-Name FOUND\n".utf8)) else { return XCTFail() }
         XCTAssertEqual(names, ["/a/file: Test-Name"])
     }
+
+    func testVirusScannerExitCodesTellScriptsWhatHappened() {
+        XCTAssertEqual(VirusScanner.Outcome.clean.exitCode, 0)
+        XCTAssertEqual(VirusScanner.Outcome.found(["/a/file: Test-Name"]).exitCode, 1)
+        XCTAssertEqual(VirusScanner.Outcome.failed.exitCode, 2)
+    }
 }

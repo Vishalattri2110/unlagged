@@ -1,3 +1,4 @@
+import AppKit
 import CryptoKit
 import Foundation
 
@@ -222,9 +223,20 @@ extension DiskScanner {
 // MARK: Leftovers
 
 extension DiskScanner {
+    /// Whether macOS knows about an app with this identifier. Launch Services
+    /// also knows about apps kept outside Applications, so those aren't
+    /// mistaken for leftovers.
+    public static func isInstalled(_ identifier: String) -> Bool {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) != nil
+    }
+
     /// Data named after an app identifier when neither that app nor any other
     /// app from the same developer is installed. These are candidates to review.
-    public func scanLeftovers() -> [CleanItem] {
+    /// - Parameter isInstalled: How to ask macOS whether the app is still
+    ///   installed. Defaults to Launch Services.
+    public func scanLeftovers(
+        isInstalled: (String) -> Bool = DiskScanner.isInstalled
+    ) -> [CleanItem] {
         let vendors = Set(installedIdentifiers().compactMap(Self.vendor))
         let guardrail = safety
         var found: [CleanItem] = []
@@ -234,7 +246,7 @@ extension DiskScanner {
                 let identifier = SafetyGuard.identifier(fromFileName: url.lastPathComponent)
                 // Apple's Swift tools keep data here without being an app.
                 guard let vendor = Self.vendor(identifier), vendor != "org.swift",
-                      !vendors.contains(vendor)
+                      !vendors.contains(vendor), !isInstalled(identifier)
                 else { continue }
                 let bytes = Self.size(of: url)
                 if bytes > 0 { found.append(CleanItem(url: url, bytes: bytes, note: root)) }

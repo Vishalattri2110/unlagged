@@ -33,6 +33,11 @@ Options:
   --folder PATH    Folder to search (large, duplicates, photos, virus)
   --box NAME       Mailbox for mail: inbox, junk or drafts
   --help           Show this help
+
+Exit codes:
+  0  the scan finished
+  1  virus found something
+  2  the scan didn't finish or the command was used wrongly
 """
 
 func fail(_ message: String) -> Never {
@@ -80,6 +85,13 @@ if command == "help" || command == "--help" || command == "-h" {
 func bytes(_ option: String) -> Int64? {
     guard let text = options[option] else { return nil }
     guard let value = Int64(text), value >= 0 else { fail("\(option) needs a number of bytes") }
+    return value
+}
+
+/// A number of days, or nil when the option wasn't given.
+func days(_ option: String) -> Int? {
+    guard let text = options[option] else { return nil }
+    guard let value = Int(text), value >= 0 else { fail("\(option) needs a number of days") }
     return value
 }
 
@@ -132,9 +144,11 @@ struct VirusReport: Encodable {
     let folder: String
     let result: String
     let files: [String]
+    let exitCode: Int32
 
     init(folder: String, outcome: VirusScanner.Outcome) {
         self.folder = folder
+        exitCode = outcome.exitCode
         switch outcome {
         case .clean:
             result = "clean"
@@ -167,8 +181,8 @@ case "clutter":
     emit(groups, text: lines(groupLines(groups)))
 
 case "downloads":
-    let days = Int(options["--days"] ?? "30") ?? 30
-    let groups = scanner.scanDownloads(olderThanDays: days)
+    let olderThanDays = days("--days") ?? 30
+    let groups = scanner.scanDownloads(olderThanDays: olderThanDays)
     emit(groups, text: lines(groupLines(groups)))
 
 case "leftovers":
@@ -229,6 +243,8 @@ case "virus":
     let target = chosen ?? scanner.home.appendingPathComponent("Downloads")
     let report = VirusReport(folder: target.path, outcome: VirusScanner.scan(target))
     emit(report, text: report.text)
+    // Scripts can tell a clean scan from flagged files and from a failed scan.
+    exit(report.exitCode)
 
 case "mail":
     let mailbox: MailFolder
@@ -239,7 +255,7 @@ case "mail":
     default: fail("--box must be inbox, junk or drafts")
     }
     guard let messages = MailBridge.list(mailbox) else {
-        fail("Mail didn't answer. Allow Unlagged to control Mail, then try again.")
+        fail("Mail didn't answer. macOS may ask whether your terminal app can control Mail; allow it, then try again.")
     }
     let senders = MailSender.group(messages)
     emit(senders, text: lines(senders.map {
@@ -248,7 +264,7 @@ case "mail":
 
 case "tabs":
     guard let report = TabBridge.list(TabBridge.browsers.map { $0.id }) else {
-        fail("No browser answered. Allow Unlagged to control your browsers, then try again.")
+        fail("No browser answered. macOS may ask whether your terminal app can control your browsers; allow it, then try again.")
     }
     let text = lines(
         report.tabs.map { "\($0.browser)\t\($0.title)\t\($0.url)" }
