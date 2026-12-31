@@ -13,23 +13,62 @@ struct PhotosView: View {
         model.photos.flatMap(\.copies).filter { model.selection.contains($0.id) }
     }
 
+    /// Says how many photos failed or were skipped, so a partial result never
+    /// looks like a complete one.
+    private var problems: String {
+        let failed = model.photoCopiesFailed.count
+        let skipped = model.photoCopiesSkipped.count
+        let total = model.photoCopies.count + failed
+        var parts: [String] = []
+        if failed > 0 {
+            parts.append("\(failed) of \(total) \(total == 1 ? "photo" : "photos") failed")
+        }
+        if skipped > 0 {
+            parts.append("\(skipped) animated \(skipped == 1 ? "image was" : "images were") skipped "
+                + "(a copy would keep only the first frame)")
+        }
+        guard !parts.isEmpty else { return "" }
+        return parts.joined(separator: "; ") + "."
+    }
+
+    private func clearCopies() {
+        model.photoCopies = []
+        model.photoCopiesSkipped = []
+        model.photoCopiesFailed = []
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             FolderBar()
-            if !model.photoCopies.isEmpty {
+            if !model.photoCopies.isEmpty
+                || !model.photoCopiesSkipped.isEmpty || !model.photoCopiesFailed.isEmpty {
                 HStack(spacing: 10) {
-                    Image(systemName: "checkmark.seal").foregroundStyle(Theme.sea)
+                    Image(systemName: model.photoCopies.isEmpty
+                        ? "exclamationmark.triangle" : "checkmark.seal")
+                        .foregroundStyle(model.photoCopies.isEmpty ? .orange : Theme.sea)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(model.photoCopies.count) private "
-                            + "\(model.photoCopies.count == 1 ? "copy" : "copies") made")
-                        Text("Location and camera details are gone. The originals are unchanged.")
-                            .font(.callout).foregroundStyle(.secondary)
+                        if model.photoCopies.isEmpty {
+                            Text("No copies were made")
+                            Text(problems)
+                                .font(.callout).foregroundStyle(.orange)
+                        } else {
+                            Text("\(model.photoCopies.count) private "
+                                + "\(model.photoCopies.count == 1 ? "copy" : "copies") made")
+                            Text("No location or camera details remain in the copies. "
+                                + "The originals are unchanged. Copies are saved at high quality (95%).")
+                                .font(.callout).foregroundStyle(.secondary)
+                            if !problems.isEmpty {
+                                Text(problems)
+                                    .font(.callout).foregroundStyle(.orange)
+                            }
+                        }
                     }
                     Spacer()
                     Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting(model.photoCopies.map(\.copy))
                     }
-                    Button("Done") { model.photoCopies = [] }
+                    .disabled(model.photoCopies.isEmpty)
+                    Button("Done") { clearCopies() }
                 }
                 .padding(12)
                 Divider()

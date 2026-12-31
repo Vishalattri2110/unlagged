@@ -20,6 +20,8 @@ final class AppModel: ObservableObject {
     @Published var photos: [DuplicateGroup] = []
     @Published var photosScanned = false
     @Published var photoCopies: [PhotoPrivacy.Cleaned] = []
+    @Published var photoCopiesSkipped: [URL] = []
+    @Published var photoCopiesFailed: [URL] = []
     @Published var leftovers: [CleanItem] = []
     @Published var leftoversScanned = false
     @Published var background: [BackgroundItem] = []
@@ -455,10 +457,14 @@ final class AppModel: ObservableObject {
     func cleanPhotos(_ items: [CleanItem]) async {
         guard busy == nil, !items.isEmpty else { return }
         photoCopies = []
-        let made = await scan("Copying \(counted(items.count, "photo")) without private details…") { _ in
-            items.compactMap { PhotoPrivacy.clean($0.url) }
+        photoCopiesSkipped = []
+        photoCopiesFailed = []
+        let batch = await scan("Copying \(counted(items.count, "photo")) without private details…") { _ in
+            PhotoPrivacy.cleanAll(items.map(\.url))
         }
-        photoCopies = made ?? []
+        photoCopies = batch?.copies ?? []
+        photoCopiesSkipped = batch?.skipped ?? []
+        photoCopiesFailed = batch?.failed ?? []
     }
 
     func scanLeftovers() async {
