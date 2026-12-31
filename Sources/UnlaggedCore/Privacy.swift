@@ -3,8 +3,8 @@ import SQLite3
 
 // MARK: Browser data
 
-public struct BrowserData: Identifiable, Sendable {
-    public enum Kind: String, Sendable {
+public struct BrowserData: Identifiable, Codable, Sendable {
+    public enum Kind: String, Codable, Sendable {
         case history = "History", cookies = "Cookies", recent = "Recent items"
     }
 

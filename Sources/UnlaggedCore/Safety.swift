@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-public struct SafetyFinding: Identifiable, Sendable {
+public struct SafetyFinding: Identifiable, Codable, Sendable {
     public let url: URL
     public let title: String
     public let reason: String
@@ -99,6 +99,15 @@ public enum VirusScanner {
         case clean
         case found([String])
         case failed
+
+        /// Exit code for the command line: 0 clean, 1 flagged files, 2 scan failed.
+        public var exitCode: Int32 {
+            switch self {
+            case .clean: return 0
+            case .found: return 1
+            case .failed: return 2
+            }
+        }
     }
 
     static let program = ["/opt/homebrew/bin/clamscan", "/usr/local/bin/clamscan"]
