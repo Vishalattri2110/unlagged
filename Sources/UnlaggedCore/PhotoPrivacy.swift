@@ -25,9 +25,6 @@ public enum PhotoPrivacy {
         if let orientation = properties[kCGImagePropertyOrientation] {
             kept[kCGImagePropertyOrientation] = orientation
         }
-        if let profile = properties[kCGImagePropertyProfileName] {
-            kept[kCGImagePropertyProfileName] = profile
-        }
 
         let target = folder ?? url.deletingLastPathComponent()
         var type = CGImageSourceGetType(source) ?? UTType.jpeg.identifier as CFString
@@ -40,7 +37,10 @@ public enum PhotoPrivacy {
             destination = CGImageDestinationCreateWithURL(copy as CFURL, type, 1, nil)
         }
         guard let destination else { return nil }
-        CGImageDestinationAddImageFromSource(destination, source, 0, kept as CFDictionary)
+        // Adding the source image would keep its metadata. Adding the pixels
+        // on their own means only the properties passed here are written.
+        guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        CGImageDestinationAddImage(destination, image, kept as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { return nil }
 
         return Cleaned(original: url, copy: copy, removed: privateDetails(in: properties))
