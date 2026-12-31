@@ -10,3 +10,8 @@ old-tideline/
 Tideline.app/
 publish.sh
 publish-roadmap.json
+
+# Claude Code tools are installed per computer. Only the shared rules are kept here.
+.claude/*
+!.claude/rules.md
+CLAUDE.local.md

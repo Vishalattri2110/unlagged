@@ -47,6 +47,23 @@ This app removes people's files, so these rules come first.
 3. Add or update tests, then run `swift test`.
 4. Say what changed and how you checked it. Add a screenshot for interface changes.
 
+Two checks run on every pull request, and both must pass:
+
+| Check | What it does |
+|---|---|
+| **mac** | Builds the app and runs every test |
+| **Rule check (bash)** | Looks for secrets, conflict leftovers, and code that removes files, goes online or starts programs outside the approved places |
+
+Run the rule check yourself first:
+
+```
+bash .github/scripts/x-precommit.sh --ci origin/main
+```
+
+The rules are in [.claude/rules.md](.claude/rules.md). If one seems wrong, say so in your pull request. Checks use the rules on `main`, so changing them in your branch won't affect your own result.
+
+AI tools are welcome. You're still responsible for the code: read it, test it, and say so in the commit, for example `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
 The maintainer, [@snad1](https://github.com/snad1), reviews and merges pull requests.
 
 ## Using other people's code
