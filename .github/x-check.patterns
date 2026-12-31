@@ -1,0 +1,7 @@
+# Rules for this project only. Tab-separated: severity, id, title, files, pattern, except files, fix.
+# Pull requests are checked with the copy on main.
+CRITICAL	UL-01	File removed outside the safety checks	^Sources/.*\.swift$	\.(removeItem|trashItem|replaceItemAt|moveItem)\(|(^|[^A-Za-z.])(unlink|rmdir)\(	/(Remover|PhotoPrivacy)\.swift$	Go through Remover, which checks SafetyGuard and uses the Trash.
+CRITICAL	UL-02	Internet access outside the update checker	^Sources/.*\.swift$	URLSession|NWConnection|CFSocket|import Network$	/Updates\.swift$	Unlagged goes online only when asked. Open an issue first, then update the README's Privacy section and this rule together.
+CRITICAL	UL-03	Program started outside Tool	^Sources/.*\.swift$	Process\(\)|NSTask|(^|[^A-Za-z.])(posix_spawnp?|popen|system)\(	/Developer\.swift$	Use Tool.run or Tool.execute, which take an arguments array.
+WARNING	UL-04	Safety code changed	/(SafetyGuard|Remover)\.swift$	^import Foundation	-	Add a test for what must not be removed, and ask the maintainer to look closely.
+WARNING	UL-05	New package dependency	^Package\.swift$	\.package\(	-	Unlagged has no third-party code. Discuss it in an issue, check the licence and update CREDITS.md.

@@ -9,9 +9,70 @@ struct PhotosView: View {
         model.photos.flatMap { $0.removable(selected: model.selection) }
     }
 
+    private var chosenPhotos: [CleanItem] {
+        model.photos.flatMap(\.copies).filter { model.selection.contains($0.id) }
+    }
+
+    /// Says how many photos failed or were skipped, so a partial result never
+    /// looks like a complete one.
+    private var problems: String {
+        let failed = model.photoCopiesFailed.count
+        let skipped = model.photoCopiesSkipped.count
+        let total = model.photoCopies.count + failed
+        var parts: [String] = []
+        if failed > 0 {
+            parts.append("\(failed) of \(total) \(total == 1 ? "photo" : "photos") failed")
+        }
+        if skipped > 0 {
+            parts.append("\(skipped) animated \(skipped == 1 ? "image was" : "images were") skipped "
+                + "(a copy would keep only the first frame)")
+        }
+        guard !parts.isEmpty else { return "" }
+        return parts.joined(separator: "; ") + "."
+    }
+
+    private func clearCopies() {
+        model.photoCopies = []
+        model.photoCopiesSkipped = []
+        model.photoCopiesFailed = []
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             FolderBar()
+            if !model.photoCopies.isEmpty
+                || !model.photoCopiesSkipped.isEmpty || !model.photoCopiesFailed.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: model.photoCopies.isEmpty
+                        ? "exclamationmark.triangle" : "checkmark.seal")
+                        .foregroundStyle(model.photoCopies.isEmpty ? .orange : Theme.sea)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if model.photoCopies.isEmpty {
+                            Text("No copies were made")
+                            Text(problems)
+                                .font(.callout).foregroundStyle(.orange)
+                        } else {
+                            Text("\(model.photoCopies.count) private "
+                                + "\(model.photoCopies.count == 1 ? "copy" : "copies") made")
+                            Text("No location or camera details remain in the copies. "
+                                + "The originals are unchanged. Copies are saved at high quality (95%).")
+                                .font(.callout).foregroundStyle(.secondary)
+                            if !problems.isEmpty {
+                                Text(problems)
+                                    .font(.callout).foregroundStyle(.orange)
+                            }
+                        }
+                    }
+                    Spacer()
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(model.photoCopies.map(\.copy))
+                    }
+                    .disabled(model.photoCopies.isEmpty)
+                    Button("Done") { clearCopies() }
+                }
+                .padding(12)
+                Divider()
+            }
             if model.photos.isEmpty {
                 EmptyState(
                     title: model.photosScanned ? "No similar photos" : "Find similar photos",
@@ -33,6 +94,10 @@ struct PhotosView: View {
                         model.selection = Set(
                             model.photos.flatMap { $0.copies.dropFirst() }.map(\.id))
                     }
+                    Button("Copy without private details") {
+                        Task { await model.cleanPhotos(chosenPhotos) }
+                    }
+                    .disabled(chosenPhotos.isEmpty)
                     Button("Scan again") { Task { await model.scanPhotos() } }
                 }
             }
@@ -116,6 +181,7 @@ private struct PhotoTile: View {
         }
         .contextMenu {
             Button("Show in Finder") { model.reveal(item) }
+            Button("Copy without private details") { Task { await model.cleanPhotos([item]) } }
             Button("Always ignore") { model.ignore(item) }
         }
     }
