@@ -1,0 +1,12 @@
+.build/
+.swiftpm/
+*.app/
+*.zip
+build.log
+build.log.tmp
+.DS_Store
+TrashTest/
+old-tideline/
+Tideline.app/
+publish.sh
+publish-roadmap.json

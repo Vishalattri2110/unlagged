@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Unlagged</string>
+    <key>CFBundleDisplayName</key><string>Unlagged</string>
+    <key>CFBundleIdentifier</key><string>io.github.snad1.unlagged</string>
+    <key>CFBundleExecutable</key><string>Unlagged</string>
+    <key>CFBundleIconFile</key><string>Unlagged</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.14.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 snad1. Free software under the GNU GPL, version 3.</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppleEventsUsageDescription</key><string>Unlagged asks Finder to empty the Trash, Mail to list or delete messages, and browsers to list or close tabs, only when you choose to.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>Unlagged looks here for large files.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>Unlagged looks here for large files.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>Unlagged looks here for large files.</string>
+</dict>
+</plist>

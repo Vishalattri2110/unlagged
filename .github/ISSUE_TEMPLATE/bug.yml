@@ -1,0 +1,39 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "For security problems, use the Security tab instead. Hide private file names in screenshots."
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Unlagged version
+      description: Shown in the Unlagged menu, About Unlagged.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS version and Mac model
+    validations:
+      required: true
+  - type: checkboxes
+    id: lost
+    attributes:
+      label: Data
+      options:
+        - label: Unlagged removed something it shouldn't have

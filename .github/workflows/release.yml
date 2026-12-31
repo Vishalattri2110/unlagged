@@ -1,0 +1,26 @@
+# Push a tag such as v0.14.0 to prepare a draft release for review.
+# These builds aren't notarized by Apple yet, so macOS will warn people.
+name: Draft release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: UNIVERSAL=1 bash build.sh
+      - name: Package
+        run: |
+          ditto -c -k --keepParent Unlagged.app "Unlagged-$GITHUB_REF_NAME.zip"
+          shasum -a 256 "Unlagged-$GITHUB_REF_NAME.zip" > "Unlagged-$GITHUB_REF_NAME.zip.sha256"
+      - name: Create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Unlagged-*.zip Unlagged-*.sha256 \
+            --draft --prerelease --title "Unlagged $GITHUB_REF_NAME" --generate-notes
