@@ -105,7 +105,16 @@ final class FeatureTests: XCTestCase {
         try write("Library/Caches/Plain Name/data")
         try write("Library/Caches/org.swift.swiftpm/data")
         try write("Library/Caches/com.gone.app/data")
-        XCTAssertEqual(scanner.scanLeftovers().map(\.name), ["com.gone.app"])
+        // A fixed answer keeps the test independent of what's installed here.
+        XCTAssertEqual(scanner.scanLeftovers(isInstalled: { _ in false }).map(\.name), ["com.gone.app"])
+    }
+
+    func testLeftoversAskMacOSAboutAppsOutsideApplications() throws {
+        try write("Library/Caches/com.outside.editor/data")
+        try write("Library/Caches/com.gone.app/data")
+        // macOS knows about com.outside.editor even though it isn't in Applications.
+        let found = scanner.scanLeftovers(isInstalled: { $0 == "com.outside.editor" })
+        XCTAssertEqual(found.map(\.name), ["com.gone.app"])
     }
 
     func testBackgroundItemsFlagMissingPrograms() throws {

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct CloudReport: Sendable {
+public struct CloudReport: Codable, Sendable {
     /// Files stored both here and in the cloud, so the local copy can go.
     public var files: [CleanItem] = []
     /// Folders kept by other services. Unlagged only measures these.

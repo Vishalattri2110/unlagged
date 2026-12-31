@@ -31,6 +31,22 @@ bash install.sh
 
 Look for the wave icon in your menu bar.
 
+## Command line
+
+`swift build` also builds `unlagged-cli`, a read-only command-line tool that runs the same scans as the app, using UnlaggedCore. Every scan takes `--json` so scripts and other tools can read the results.
+
+```
+swift build -c release --product unlagged-cli
+.build/release/unlagged-cli clutter --json
+.build/release/unlagged-cli large --min 100000000 --json
+.build/release/unlagged-cli duplicates --folder ~/Pictures --json
+.build/release/unlagged-cli --help
+```
+
+Without `--json` the results print as plain text. The tool never moves or removes files. Run `unlagged-cli --help` for the list of scans and options.
+
+`virus` exits 0 when ClamAV finds nothing, 1 when it flags files, and 2 when the scan doesn't finish, so scripts can tell the cases apart.
+
 ## How it protects your files
 
 - Files move to the Trash. These actions are permanent, and Unlagged warns you first: deleting simulators, trimming Time Machine snapshots, forgetting Wi-Fi networks, and emptying the Trash.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// One file or folder the user can choose to move to the Trash.
-public struct CleanItem: Identifiable, Hashable, Sendable {
+public struct CleanItem: Identifiable, Hashable, Codable, Sendable {
     public let url: URL
     public let bytes: Int64
     public let modified: Date?
@@ -18,7 +18,7 @@ public struct CleanItem: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct ClutterGroup: Identifiable, Sendable {
+public struct ClutterGroup: Identifiable, Codable, Sendable {
     public let id: String
     public let title: String
     public let detail: String
@@ -42,7 +42,7 @@ public struct ClutterGroup: Identifiable, Sendable {
     public var bytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
 }
 
-public struct InstalledApp: Identifiable, Hashable, Sendable {
+public struct InstalledApp: Identifiable, Hashable, Codable, Sendable {
     public let url: URL
     public let name: String
     public let bundleID: String

@@ -453,10 +453,7 @@ final class AppModel: ObservableObject {
 
     func scanLeftovers() async {
         guard let found = await scan("Looking for leftovers…", { $0.scanLeftovers() }) else { return }
-        // macOS keeps its own list of apps, including ones outside Applications.
-        leftovers = kept(found).filter {
-            NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.name) == nil
-        }
+        leftovers = kept(found)
         leftoversScanned = true
         selection = []
     }

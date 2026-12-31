@@ -19,7 +19,7 @@ public struct BrowserTab: Identifiable, Codable, Sendable, Equatable {
     }
 }
 
-public struct TabReport: Decodable, Sendable {
+public struct TabReport: Codable, Sendable {
     public var tabs: [BrowserTab] = []
     /// Browsers that didn't answer, usually because access wasn't allowed.
     public var failed: [String] = []
