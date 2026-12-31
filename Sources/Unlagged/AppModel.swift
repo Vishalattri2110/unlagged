@@ -43,6 +43,7 @@ final class AppModel: ObservableObject {
     @Published var safetyFindings: [SafetyFinding]?
     @Published var virusResult: VirusScanner.Outcome?
     @Published var virusFolder: URL?
+    @Published var virusDefinitions: VirusScanner.Definitions?
     @Published var cloud = CloudReport()
     @Published var cloudScanned = false
     @Published var cloudProblems = 0
@@ -609,6 +610,12 @@ final class AppModel: ObservableObject {
         virusResult = await scan("Scanning \(folder.lastPathComponent). This can take a while…") { _ in
             VirusScanner.scan(folder)
         }
+        await loadVirusDefinitions()
+    }
+
+    /// Reads the definitions' age once, so redrawing the view doesn't touch the disk.
+    func loadVirusDefinitions() async {
+        virusDefinitions = await Task.detached { VirusScanner.definitions() }.value
     }
 
     /// Asks for a folder, then scans it with ClamAV.

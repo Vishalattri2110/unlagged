@@ -141,8 +141,8 @@ public enum VirusScanner {
                 newest = max(newest ?? .distantPast, date)
             }
         }
-        guard let newest else { return .missing }
-        let age = max(0, Calendar.current.dateComponents([.day], from: newest, to: now).day ?? 0)
+        guard let newestDate = newest else { return .missing }
+        let age = max(0, Calendar.current.dateComponents([.day], from: newestDate, to: now).day ?? 0)
         return age <= maxAgeDays ? .current(age: age) : .stale(age: age)
     }
 
